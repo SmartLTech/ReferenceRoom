@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f1eb">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Reference Room</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">R</div><div><strong>reference room</strong><small>your visual library</small></div></div>
+    <div class="side-heading">YOUR BOARDS <button id="addBoard" class="icon-btn" title="Create board">＋</button></div>
+    <nav id="boardList" class="board-list"></nav>
+    <div class="sidebar-bottom">
+      <div class="storage-note"><span class="status-dot"></span><span id="saveStatus" role="status" aria-live="polite">Saved on this device</span></div>
+      <button id="exportData" class="side-action">↗ Export library backup</button>
+      <label class="side-action import-label">↙ Import library backup<input id="importData" type="file" accept="application/json"></label>
+      <button id="helpBtn" class="side-action">ⓘ Quick guide</button>
+    </div>
+  </aside>
+
+  <div id="mobileScrim" class="mobile-scrim"></div>
+  <main class="main">
+    <header class="topbar">
+      <button id="mobileMenu" class="tool-btn mobile-menu" aria-label="Open navigation">☰</button>
+      <div class="crumb"><span>LIBRARY</span><b>/</b><strong id="boardTitle">Characters</strong></div>
+      <div class="top-actions">
+        <label class="search-box">⌕ <input id="searchInput" placeholder="Search this board…" type="search"></label>
+        <button id="undoBtn" class="tool-btn" title="Undo (Ctrl/Cmd+Z)" disabled>↶</button><button id="redoBtn" class="tool-btn" title="Redo (Ctrl/Cmd+Shift+Z)" disabled>↷</button><button id="pasteImages" class="tool-btn" title="Paste image from clipboard">Paste</button><button id="addImages" class="primary-btn">＋ Add references</button>
+        <input id="imageInput" type="file" accept="image/*" multiple hidden>
+      </div>
+    </header>
+    <section class="board-head">
+      <div><div class="eyebrow" id="boardEyebrow">MOODBOARD / 01</div><h1 id="heading">Characters</h1><p id="boardDescription">Faces, silhouettes and character details worth keeping.</p></div>
+      <div class="board-tools"><span id="imageCount" class="count-pill">0 references</span><button id="zoomOut" class="tool-btn" title="Zoom out">−</button><span id="zoomValue">100%</span><button id="zoomIn" class="tool-btn" title="Zoom in">＋</button><button id="fitBoard" class="tool-btn" title="Fit board">Fit</button><button id="arrangeBoard" class="tool-btn" title="Arrange references into a compact square">Arrange</button><button id="deleteBoard" class="tool-btn" title="Delete current board">Delete board</button><button id="themeToggle" class="tool-btn" title="Toggle dark mode">☾</button></div>
+    </section>
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="drop-hint" id="dropHint"><div class="drop-icon">↥</div><strong>Drop images anywhere</strong><span>or click “Add references” to browse files</span></div>
+      <div id="world" class="world"><div id="cardsLayer"></div><div class="board-center" id="boardCenter" title="Board centre"><span></span></div></div>
+      <div class="canvas-footer"><button id="resetView">Reset view</button></div>
+    </div>
+  </main>
+</div>
+
+<div id="editor" class="modal-backdrop hidden">
+ <section class="editor-modal">
+  <div class="modal-head"><div><div class="eyebrow">REFERENCE DETAILS</div><h2>Edit reference</h2></div><button id="closeEditor" class="close-btn">×</button></div>
+  <div class="editor-body">
+   <div class="edit-preview"><img id="editPreview" alt=""></div>
+   <div class="edit-fields">
+    <label>Title<input id="editTitle" type="text" placeholder="Give this reference a name"></label>
+    <label>Notes<textarea id="editNotes" rows="4" placeholder="What do you want to remember about this image?"></textarea></label>
+    <label>Original source URL<input id="editUrl" type="url" placeholder="https://…"></label>
+    <div class="label-field"><span>Colour label</span><div id="colourChoices" class="colour-choices"></div><label class="custom-colour-label">Custom colour <input id="customColour" type="color" value="#d18a68"></label></div>
+    <label>Note scale <span id="scaleValue">100%</span><input id="noteScale" type="range" min="20" max="500" step="10" value="100"></label>
+    <label>Board <select id="targetBoard"></select></label>
+    <div class="transfer-actions"><button id="moveCard" class="tool-btn">Move to board</button><button id="copyCard" class="tool-btn">Copy to board</button></div>
+   </div>
+  </div>
+  <div class="modal-actions"><button id="deleteCard" class="danger-btn">Delete reference</button><button id="saveCard" class="primary-btn">Save details</button></div>
+ </section>
+</div>
+
+<div id="boardModal" class="modal-backdrop hidden">
+ <section class="small-modal"><div class="modal-head"><div><div class="eyebrow">NEW COLLECTION</div><h2>Create a board</h2></div><button id="closeBoardModal" class="close-btn">×</button></div>
+ <label>Board name<input id="newBoardName" placeholder="e.g. Environments"></label><label>Short description<textarea id="newBoardDesc" rows="2" placeholder="What belongs on this board?"></textarea></label>
+ <div class="modal-actions"><span></span><button id="createBoard" class="primary-btn">Create board</button></div></section>
+</div>
+
+<div id="helpModal" class="modal-backdrop hidden"><section class="small-modal"><div class="modal-head"><div><div class="eyebrow">A FEW SHORTCUTS</div><h2>Make it your space</h2></div><button id="closeHelp" class="close-btn">×</button></div>
+<ul class="guide-list"><li><b>Add images</b><span>Drop image files onto the canvas, use Add references, or copy an image and choose Paste.</span></li><li><b>Undo and redo</b><span>Use the toolbar buttons or Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z.</span></li><li><b>Quick note controls</b><span>Tap a reference once to change its scale or colour. Choose Edit reference details for its title, notes and source link.</span></li><li><b>Move images</b><span>Drag a card. Double-click it or choose Edit reference details to edit its details.</span></li><li><b>Move around</b><span>On touchscreens, drag with one finger to pan and use two fingers to pan and zoom. With a mouse, hold Space and drag or use the middle mouse button; scroll to zoom.</span></li><li><b>Organise</b><span>Create boards, add notes, source links and colour labels.</span></li><li><b>Keep it safe</b><span>Images and boards are stored in this browser. Export a backup regularly.</span></li></ul>
+<div class="modal-actions"><span></span><button id="doneHelp" class="primary-btn">Got it</button></div></section></div>
+<div id="noteContextMenu" class="note-context-menu hidden" role="dialog" aria-label="Quick note controls">
+ <div class="context-menu-head"><strong>Quick note settings</strong><button id="closeContextMenu" class="close-btn" aria-label="Close">×</button></div>
+ <label class="context-scale-label">Scale <span id="contextScaleValue">100%</span></label>
+ <input id="contextScale" type="range" min="20" max="500" step="10" value="100">
+ <div class="context-colour-heading">Quick colour</div><div id="contextColourChoices" class="colour-choices"></div>
+ <label class="context-custom-colour">Choose any colour <input id="contextCustomColour" type="color" value="#d18a68"></label>
+ <button id="contextEdit" class="tool-btn context-edit-btn">Edit reference details</button>
+</div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
